@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSI Layer Kart - Independent VS Battle</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #050515;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Garantizar separación estricta de contenedores */
+        .hidden { display: none !important; }
+
+        /* =============================================
+           ESTILOS DEL LOBBY INDEPENDIENTE
+           ============================================= */
+        #lobby-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: url('fondolobby.png') no-repeat center center/cover;
+            background-color: #0b0b1e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            transition: opacity 0.5s ease;
+        }
+        .lobby-panel {
+            background: rgba(10, 10, 25, 0.55);
+            border: 3px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 30px;
+            width: 500px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .lobby-split {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .lobby-column {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        .lobby-column h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .lobby-input {
+            width: 100%;
+            padding: 10px;
+            background: #111125;
+            border: 1px solid #00ffff;
+            color: #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .lobby-input:disabled {
+            background: #222;
+            border-color: #444;
+            color: #666;
+            cursor: not-allowed;
+        }
+        .mode-selection {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .btn-mode {
+            background: #1a1a3a;
+            border: 2px solid #555;
+            color: #ccc;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        .btn-mode.active-1p {
+            border-color: #00ffff;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+            background: rgba(0, 255, 255, 0.1);
+        }
+        .btn-mode.active-2p {
+            border-color: #ff007f;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+            background: rgba(255, 0, 127, 0.1);
+        }
+        .btn-start-game {
+            background: linear-gradient(90deg, #00ffff, #ff007f);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+            margin-top: 10px;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        .btn-start-game:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+        }
+
+        /* =============================================
+           ESTILOS ORIGINALES DEL JUEGO
+           ============================================= */
+        #hud-container {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 800px;
+            margin-bottom: 10px;
+            transition: width 0.3s;
+        }
+
+        .hud {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            background: rgba(20, 20, 40, 0.85);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            justify-content: space-between;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .hud.p2-hud {
+            border-color: #ff007f;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+        }
+
+        .hud-item { display: flex; align-items: center; gap: 5px; }
+        .nitro-bar-container {
+            width: 80px;
+            height: 12px;
+            background: #333;
+            border: 1px solid #fff;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .nitro-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ffcc00, #ff3300);
+            transition: width 0.1s;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 800px;
+            height: 450px;
+            border: 4px solid #ff007f;
+            border-radius: 8px;
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.4);
+            overflow: hidden;
+            background: #111;
+            transition: width 0.3s;
+        }
+
+        #viewports-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewport-wrapper {
+            position: relative;
+            flex: 1;
+            height: 100%;
+            display: flex;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .quiz-overlay {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 25, 0.96);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 15px;
+            box-sizing: border-box;
+            z-index: 15;
+        }
+
+        .screen-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 25, 0.96);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 25px;
+            box-sizing: border-box;
+            z-index: 25;
+        }
+
+        h1, h2, h3 {
+            margin: 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .title-neon { color: #00ffff; text-shadow: 0 0 10px #00ffff; }
+        .title-vs { color: #ff007f; text-shadow: 0 0 15px #ff007f; font-style: italic; }
+        .title-lose { color: #ff3333; text-shadow: 0 0 10px #ff3333; }
+        .title-challenge { color: #ffff00; text-shadow: 0 0 10px #ffff00; font-size: 16px; }
+        
+        .title-win { 
+            color: #33ff33; 
+            text-shadow: 0 0 20px #33ff33, 0 0 40px #00ff00;
+            font-size: 50px;
+            font-weight: 900;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(0.95); text-shadow: 0 0 20px #33ff33; }
+            to { transform: scale(1.03); text-shadow: 0 0 40px #00ff00, 0 0 60px #ff00ff; }
+        }
+
+        .controls-flex {
+            display: flex;
+            gap: 20px;
+            text-align: left;
+            background: rgba(255,255,255,0.04);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            margin: 10px 0;
+            font-size: 13px;
+            max-width: 90%;
+        }
+
+        .ctrl-column { flex: 1; border-right: 1px solid #444; padding-right: 10px; }
+        .ctrl-column:last-child { border: none; padding-right: 0; }
+
+        .menu-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .menu-buttons.vertical-menu {
+            flex-direction: column;
+            gap: 12px;
+            width: 260px;
+        }
+
+        button {
+            background: #ff007f;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #ff007f;
+            transition: all 0.2s;
+        }
+
+        button.btn-vs {
+            background: #00ffff;
+            color: #050515;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        button.btn-pause-opt {
+            background: #1a1a35;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.2);
+        }
+        button.btn-pause-opt:hover {
+            background: #00ffff;
+            color: #050515;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        button:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 20px #ff3399;
+        }
+
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            width: 95%;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-option {
+            background: #1a1a3a;
+            border: 1px solid #00ffff;
+            text-transform: none;
+            text-align: left;
+            padding: 8px 12px;
+            font-weight: normal;
+            font-size: 12px;
+            color: #fff;
+            box-shadow: none;
+        }
+        .btn-option:hover {
+            background: #2a2a5a;
+            box-shadow: 0 0 8px #00ffff;
+        }
+
+        .p2-quiz-style .btn-option {
+            border-color: #ff007f;
+        }
+        .p2-quiz-style .btn-option:hover {
+            box-shadow: 0 0 8px #ff007f;
+        }
+
+        #custom-bug-img, #custom-car-img { display: none; }
+    
+        /* CONTENEDOR HISTORIA INTERACTIVA ESTILO LIBRETA */
+        #story-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #e5e9f0;
+            background-image: radial-gradient(#d3dbe8 2px, transparent 2px);
+            background-size: 24px 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999999;
+            transition: opacity 0.6s ease;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700;900&display=swap');
+        .story-paper {
+            background: #ffffff;
+            font-family: 'Quicksand', sans-serif;
+            width: 95%;
+            max-width: 1150px;
+            padding: 60px 50px;
+            border-radius: 35px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15), inset 0 0 50px rgba(254, 202, 87, 0.1);
+            border: 8px solid #ff6b6b;
+            border-left: 45px solid #ff6b6b;
+            position: relative;
+            text-align: center;
+            box-sizing: border-box;
+            background-image: radial-gradient(#feca57 12%, transparent 12%);
+            background-size: 24px 24px;
+            background-color: #ffffff;
+        }
+        .story-paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -5px;
+            width: 2px;
+            background: #ff7675;
+            box-shadow: -10px 0 0 rgba(0,0,0,0.05);
+        }
+        .avatar-section {
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+        .avatar-img {
+            font-size: 65px;
+            animation: floatAvatar 3s ease-in-out infinite;
+        }
+        @keyframes floatAvatar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .story-title {
+            font-family: Arial, sans-serif;
+            font-size: 32px;
+            color: #2d3436;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        #story-paragraph {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 1.6;
+            color: #2c3e50;
+            min-height: 150px;
+            transition: opacity 0.3s ease;
+            padding: 10px 30px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            margin: 15px 0;
+        }
+        .story-title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 34px !important;
+            font-weight: 800;
+            color: #2980b9 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .enter-badge {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 8px 18px;
+            background: #74b9ff;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            animation: pulseEnter 1.8s infinite;
+        }
+        @keyframes pulseEnter {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+    </style>
+</head>
+<body>
+    
+    
+
+    <!-- PRIMER CONTENEDOR: BIENVENIDA E HISTORIA INTERACTIVA -->
+    <div id="story-container">
+        <div class="story-paper">
+            <div class="avatar-section">
+                <div class="avatar-img">🤖</div>
+            </div>
+            <div class="story-title">¡Bienvenido a OSI Layer Kart!</div>
+            <div id="story-paragraph">Cargando la aventura...</div>
+            <div class="enter-badge" style="background:#2ecc71; font-size:14px; padding:10px 20px;">🎵 Haz CLIC en la pantalla para activar sonido | [ ENTER ] Avanzar Página</div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DEL LOBBY -->
+    <div id="lobby-container" class="hidden">
+        <div class="lobby-panel">
+            <h1 class="title-neon" style="margin-top: 15px; margin-bottom: 5px;">OSI LAYER KART</h1>
+            <h3 class="title-vs" style="margin-bottom: 20px;">LOBBY DE CONTROL</h3>
+            
+            <p style="margin: 0 0 10px 0; font-size: 14px; font-weight: bold; color: #aaa;">SELECCIONA MODO DE JUEGO:</p>
+            <div class="mode-selection">
+                <button id="btn-mode-1p" class="btn-mode active-1p" onclick="setLobbyMode('1P')">SOLO (1P)</button>
+                <button id="btn-mode-2p" class="btn-mode" onclick="setLobbyMode('2P')">BATALLA 1VS1 (2P)</button>
+            </div>
+
+            <div class="lobby-split">
+                <div class="lobby-column" style="border-color: #00ffff;">
+                    <h4 style="color: #00ffff;">🏎️ JUGADOR 1</h4>
+                    <label style="font-size: 11px; color: #aaa;">NOMBRE DEL PILOTO:</label>
+                    <input type="text" id="input-p1-name" class="lobby-input" value="Porsche" placeholder="Ej. Alex">
+                    <div style="margin-top:10px; display:flex; gap:5px;">
+                        <button id="btn-car1-porsche" style="flex:1; background:#00ffff; color:#000; border:none; padding:5px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="setVehicle(1, 'porsche')">Porsche</button>
+                        <button id="btn-car1-mustang" style="flex:1; background:#222; color:#fff; border:1px solid #555; padding:5px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="setVehicle(1, 'mustang')">Mustang</button>
+                    </div>
+                </div>
+                <div class="lobby-column" id="column-p2" style="border-color: #444; opacity: 0.5;">
+                    <h4 style="color: #ff007f;">🎮 JUGADOR 2</h4>
+                    <label style="font-size: 11px; color: #aaa;">NOMBRE DEL RIVAL:</label>
+                    <input type="text" id="input-p2-name" class="lobby-input" value="Rival" placeholder="Ej. Maestra" disabled>
+                    <div style="margin-top:10px; display:flex; gap:5px;" id="p2-car-select">
+                        <button id="btn-car2-porsche" style="flex:1; background:#ff007f; color:#fff; border:none; padding:5px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="setVehicle(2, 'porsche')">Porsche</button>
+                        <button id="btn-car2-mustang" style="flex:1; background:#222; color:#fff; border:1px solid #555; padding:5px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="setVehicle(2, 'mustang')">Mustang</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-start-game" onclick="playTransitionSound(); confirmLobbyAndLaunch()">CONFIRMAR E INICIAR</button>
+        </div>
+    </div>
+
+    <img id="custom-bug-img" src="cesiaerror.jpg" alt="Obstáculo">
+    <img id="custom-car-img" src="porschegg.png" alt="Mi Carro Custom" style="display:none;">
+    <img id="custom-mustang-img" src="mustang.png" alt="Mustang Custom" style="display:none;">
+
+    <div id="hud-container" class="hidden">
+        <div id="hud-p1" class="hud">
+            <div class="hud-item"><span id="hud-p1-label">🕹️ P1 (Porsche)</span>: ❤️ <span id="p1-lives">3</span></div>
+            <div class="hud-item">⭐ Puntos: <span id="p1-score">0</span></div>
+            <div class="hud-item">⚡ Nitro: <div class="nitro-bar-container"><div id="p1-nitro" class="nitro-bar"></div></div></div>
+            <div class="hud-item" id="p1-powerup-slot" style="min-width:120px;">📦 Power-up: <span id="p1-powerup-name" style="color:#ffff00;">—</span></div>
+            <div class="hud-item">📈 Capa: <span id="p1-level-num">1</span>/7</div>
+            <div class="hud-item" style="color: #00ffff;">🌐 <span id="p1-layer">Física</span></div>
+        </div>
+        <div id="hud-p2" class="hud p2-hud hidden">
+            <div class="hud-item" style="color: #ff007f;"><span id="hud-p2-label">🎮 P2 (Rival)</span>: ❤️ <span id="p2-lives">3</span></div>
+            <div class="hud-item">⭐ Puntos: <span id="p2-score">0</span></div>
+            <div class="hud-item">⚡ Nitro: <div class="nitro-bar-container"><div id="p2-nitro" class="nitro-bar"></div></div></div>
+            <div class="hud-item" id="p2-powerup-slot" style="min-width:120px;">📦 Power-up: <span id="p2-powerup-name" style="color:#ffff00;">—</span></div>
+            <div class="hud-item">📈 Capa: <span id="p2-level-num">1</span>/7</div>
+            <div class="hud-item" style="color: #ff007f;">🌐 <span id="p2-layer">Física</span></div>
+        </div>
+    </div>
+
+    <div id="game-wrapper" class="hidden">
+        <div id="screen-welcome" class="screen-overlay hidden" style="padding: 30px 25px; box-sizing: border-box;">
+            <h1 class="title-neon" style="margin-top: 15px; margin-bottom: 5px;">OSI LAYER KART</h1>
+            <h3 class="title-vs">EDICIÓN BATALLA INDEPENDIENTE</h3>
+            <div class="controls-flex">
+                <div class="ctrl-column" id="ctrl-p1-column">
+                    <strong>🏎️ JUGADOR 1 (Izquierda / Solo):</strong>
+                    <ul>
+                        <li><strong>W:</strong> Gas / <strong>S:</strong> Freno</li>
+                        <li><strong>A / D:</strong> Dirección</li>
+                        <li><strong>Shift Izq:</strong> ¡NITRO!</li>
+                        <li><strong>Q:</strong> ¡Lanzar Power-up!</li>
+                        <li><strong>Trivia:</strong> Teclas 1, 2, 3</li>
+                    </ul>
+                </div>
+                <div class="ctrl-column" id="ctrl-p2-column">
+                    <strong>⚡ JUGADOR 2 (Derecha):</strong>
+                    <ul>
+                        <li><strong>Flecha ↑:</strong> Gas / <strong>Flecha ↓:</strong> Freno</li>
+                        <li><strong>Flechas ← / →:</strong> Dirección</li>
+                        <li><strong>Enter:</strong> ¡NITRO RIVAL!</li>
+                        <li><strong>Backspace:</strong> ¡Lanzar Power-up!</li>
+                        <li><strong>Trivia:</strong> Teclas 8, 9, 0</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- GUÍA LIMPIA DE EFECTOS -->
+            <div style="margin: 8px auto; max-width: 600px; font-size: 11px; text-align: center; color: #ccc; line-height: 1.3; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 8px;">
+                <p style="color: #48dbfb; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; font-size: 11.5px; letter-spacing: 0.5px;">EFECTOS DE LOS POWER-UPS</p>
+                <div style="display: flex; flex-direction: column; gap: 2px; text-align: left; padding-left: 15px;">
+                    <div>⚠️ <b>PING ERROR:</b> Lanza un ataque que frena y sabotea temporalmente al coche rival.</div>
+                    <div>🛡️ <b>ESCUDO DE RED:</b> Cortafuegos que te vuelve inmune a fallas de capa y ataques enemigos.</div>
+                    <div>⚡ <b>TURBO NITRO:</b> Inyección de velocidad instantánea a máxima potencia para adelantar.</div>
+                </div>
+            </div>
+            <div class="menu-buttons" style="margin-bottom: 20px; padding-bottom: 10px;">
+                <button onclick="playTransitionSound(); setupAndStart(selectedLobbyMode)">CONFIRMAR CONTROLES Y JUGAR</button>
+            </div>
+        </div>
+
+        <div id="screen-pause" class="screen-overlay hidden">
+            <h1 class="title-neon" style="color: #ffff00; text-shadow: 0 0 15px #ffff00;">PAUSA</h1>
+            <div class="menu-buttons vertical-menu">
+                <button class="btn-pause-opt" onclick="resumeGame()">Reanudar Carrera</button>
+                <button class="btn-pause-opt" onclick="restartCurrentMatch()">Reiniciar Carrera</button>
+                <button class="btn-pause-opt" style="border-color: #ff007f;" onclick="exitToMainMenu()">Menú Principal</button>
+            </div>
+        </div>
+
+        <div id="screen-gameover" class="screen-overlay hidden">
+            <h1 class="title-lose">🚨 CONEXIÓN PERDIDA 🚨</h1>
+            <h2 style="color: #aaa;">GAME OVER</h2>
+            <p id="final-stats-lost" style="color: #ffcc00; font-size:15px;"></p>
+            <button onclick="exitToMainMenu()">Volver al Menú</button>
+        </div>
+
+        <div id="screen-win" class="screen-overlay hidden">
+            <h1 class="title-win">SUPER MEGA GG</h1>
+            <h2 style="color: #00ffff; font-size: 18px;" id="win-subtitle">¡SISTEMA COMPLETADO!</h2>
+            <p style="color: #33ff33; font-weight: bold; font-size: 17px;" id="final-score-win"></p>
+            <button onclick="exitToMainMenu()">Volver al Menú</button>
+        </div>
+
+        <div id="viewports-container">
+            <div id="view-p1" class="viewport-wrapper">
+                <canvas id="canvasP1"></canvas>
+                <div id="reset-overlay-p1" class="quiz-overlay hidden" style="background:rgba(180,0,0,0.82); z-index:20; pointer-events:none;">
+                    <h2 style="color:#fff; font-size:18px; margin:0; text-shadow:0 0 10px #ff3333;">💀 CONEXIÓN PERDIDA</h2>
+                    <p style="color:#ffcc00; font-size:13px; margin:6px 0 0;">Volviendo a Capa 1...</p>
+                </div>
+                <div id="quiz-p1" class="quiz-overlay hidden">
+                    <h2 class="title-challenge" id="title-p1-text">⚠️ TRIVIA OSI</h2>
+                    <p id="desc-p1" style="color: #ffcc00; font-size: 12px; margin: 4px 0;"></p>
+                    <div class="quiz-container" id="options-p1"></div>
+                </div>
+            </div>
+            <div id="view-p2" class="viewport-wrapper hidden">
+                <canvas id="canvasP2"></canvas>
+                <div id="reset-overlay-p2" class="quiz-overlay hidden" style="background:rgba(180,0,0,0.82); z-index:20; pointer-events:none;">
+                    <h2 style="color:#fff; font-size:18px; margin:0; text-shadow:0 0 10px #ff3333;">💀 CONEXIÓN PERDIDA</h2>
+                    <p style="color:#ffcc00; font-size:13px; margin:6px 0 0;">Volviendo a Capa 1...</p>
+                </div>
+                <div id="quiz-p2" class="quiz-overlay p2-quiz-style hidden">
+                    <h2 class="title-challenge" style="color: #ff007f; text-shadow:0 0 10px #ff007f;">⚠️ TRIVIA OSI - JUGADOR 2</h2>
+                    <p id="desc-p2" style="color: #ffcc00; font-size: 12px; margin: 4px 0;"></p>
+                    <div class="quiz-container" id="options-p2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================
+         SCRIPTS Y LÓGICA DEL JUEGO UNIFICADA
+         ============================================= -->
+    <script>
+        // Variables de control de loops globales añadidas para corregir errores
+        
+
+        let player1Vehicle = 'porsche';
+        let player2Vehicle = 'porsche';
+
+        function setVehicle(player, vehicle) {
+            if (player === 1) {
+                player1Vehicle = vehicle;
+                const btnPorsche = document.getElementById('btn-car1-porsche');
+                const btnMustang = document.getElementById('btn-car1-mustang');
+                if (vehicle === 'porsche') {
+                    btnPorsche.style.background = '#00ffff'; btnPorsche.style.color = '#000';
+                    btnMustang.style.background = '#222'; btnMustang.style.color = '#fff';
+                } else {
+                    btnPorsche.style.background = '#222'; btnPorsche.style.color = '#fff';
+                    btnMustang.style.background = '#00ffff'; btnMustang.style.color = '#000';
+                }
+            } else {
+                player2Vehicle = vehicle;
+                const btnPorsche = document.getElementById('btn-car2-porsche');
+                const btnMustang = document.getElementById('btn-car2-mustang');
+                if (vehicle === 'porsche') {
+                    btnPorsche.style.background = '#ff007f'; btnPorsche.style.color = '#fff';
+                    btnMustang.style.background = '#222'; btnMustang.style.color = '#fff';
+                } else {
+                    btnPorsche.style.background = '#222'; btnPorsche.style.color = '#fff';
+                    btnMustang.style.background = '#ff007f'; btnMustang.style.color = '#fff';
+                }
+            }
+        }
+        
+        let selectedLobbyMode = '1P';
+        let player1RegisteredName = "Porsche";
+        let player2RegisteredName = "Rival";
+
+        function setLobbyMode(mode) {
+            selectedLobbyMode = mode;
+            const btn1P = document.getElementById('btn-mode-1p');
+            const btn2P = document.getElementById('btn-mode-2p');
+            const colP2 = document.getElementById('column-p2');
+            const inputP2 = document.getElementById('input-p2-name');
+
+            if (mode === '1P') {
+                btn1P.classList.add('active-1p');
+                btn2P.classList.remove('active-2p');
+                colP2.style.opacity = "0.5";
+                colP2.style.borderColor = "#444";
+                inputP2.disabled = true;
+            } else {
+                btn1P.classList.remove('active-1p');
+                btn2P.classList.add('active-2p');
+                colP2.style.opacity = "1";
+                colP2.style.borderColor = "#ff007f";
+                inputP2.disabled = false;
+            }
+        }
+
+        function confirmLobbyAndLaunch() {
+            try {
+                const p1Input = document.getElementById('input-p1-name');
+                const p2Input = document.getElementById('input-p2-name');
+                player1RegisteredName = p1Input ? (p1Input.value.trim() || "Porsche") : "Porsche";
+                player2RegisteredName = p2Input ? (p2Input.value.trim() || "Rival") : "Rival";
+
+                const lblP1 = document.getElementById('hud-p1-label');
+                const lblP2 = document.getElementById('hud-p2-label');
+                if (lblP1) lblP1.innerText = `🕹️ P1 (${player1RegisteredName})`;
+                if (lblP2) lblP2.innerText = `🎮 P2 (${player2RegisteredName})`;
+            } catch(e) { console.log("Error nombres HUD:", e); }
+
+            const lobby = document.getElementById('lobby-container');
+            if (lobby) {
+                lobby.style.opacity = '0';
+                setTimeout(() => {
+                    lobby.classList.add('hidden');
+                    lobby.style.display = 'none';
+                    
+                    const wrapper = document.getElementById('game-wrapper');
+                    if (wrapper) wrapper.classList.remove('hidden');
+
+                    const welcome = document.getElementById('screen-welcome');
+                    if (welcome) welcome.classList.remove('hidden');
+
+                    try {
+                        const colP1 = document.getElementById('ctrl-p1-column');
+                        const colP2 = document.getElementById('ctrl-p2-column');
+                        
+                        if (selectedLobbyMode === '1P') {
+                            if (colP2) colP2.style.display = 'none';
+                            if (colP1) colP1.style.display = 'block';
+                        } else {
+                            if (colP2) colP2.style.display = 'block';
+                            if (colP1) colP1.style.display = 'block';
+                        }
+                    } catch(e) { console.log("Error ocultando columnas:", e); }
+
+                }, 500);
+            }
+        }
+
+        /* =============================================
+           CÓDIGO DE JUEGO ORIGINAL (INTEGRO Y REPARADO)
+           ============================================= */
+                
+        let gameLoopId = null;
+
+        
+        // Hacer que la música inicie sola de inmediato ante la primera interacción o carga en menús
+        function arrancarMusicaMenuSola() {
+            if (typeof menuFondoAudio !== 'undefined' && !gameRunning) {
+                menuFondoAudio.play().catch(e => {});
+            }
+        }
+        // Únicamente con un clic libre en la pantalla se desbloquea el audio del menú si el navegador lo tenía retenido. ¡Ninguna tecla interfiere!
+        document.addEventListener('click', arrancarMusicaMenuSola);
+        window.addEventListener('DOMContentLoaded', arrancarMusicaMenuSola);
+
+        // Inicialización del audio ambiental del Menú / Lobby / Controles
+        let menuFondoAudio = new Audio('sonidofondo.mp3');
+        let aceleronAudio = new Audio('acelerondeinicio.mp3');
+        aceleronAudio.volume = 1.0; // Volumen al máximo para rugir con fuerza
+        let bloqueoInicioCarrera = false;
+        
+        // Audios para cuando el carro está avanzando normalmente (con W o Flecha Arriba)
+        let carroAvanzandoAudioP1 = new Audio('carroavanzando.mp3');
+        let carroAvanzandoAudioP2 = new Audio('carroavanzando.mp3');
+        carroAvanzandoAudioP1.loop = true;
+        carroAvanzandoAudioP2.loop = true;
+        carroAvanzandoAudioP1.volume = 0.5;
+        carroAvanzandoAudioP2.volume = 0.5;
+        menuFondoAudio.loop = true;
+        menuFondoAudio.volume = 1.0; // Volumen al máximo para destacar
+
+        // Inicialización limpia del audio solicitado usando turbocarro.mp3
+        let turbocarroAudioP1 = new Audio('turbocarro.mp3');
+        let turbocarroAudioP2 = new Audio('turbocarro.mp3');
+        // El bucle se controla dinámicamente para evitar repeticiones fantasmas
+        // Le bajamos el volumen para que no sature y permita escuchar corazones e ítems perfectamente
+        turbocarroAudioP1.volume = 0.22;
+        turbocarroAudioP2.volume = 0.22;
+
+        // Línea de código para la música del Lobby, Intro y Controles solicitado
+        let fondoMusic = new Audio('sonidofondo.mp3');
+        fondoMusic.loop = true;
+        fondoMusic.volume = 0.40;
+
+        const canvasP1 = document.getElementById('canvasP1');
+        const canvasP2 = document.getElementById('canvasP2');
+        const ctx1 = canvasP1.getContext('2d');
+        const ctx2 = canvasP2.getContext('2d');
+
+        const bugImage = document.getElementById('custom-bug-img');
+        const carImage = document.getElementById('custom-car-img');
+
+        let gameMode = '1P'; 
+        let gameRunning = false;
+        let isPaused = false;
+        let lastTime = 0;
+        const CHALLENGE_INTERVAL = 6000; 
+
+        let players = [
+            { id: 0, distance: 0, score: 0, lives: 3, nitro: 100, currentLevelIndex: 0, playerX: 0, speed: 0, movementTimeAccumulator: 0, inChallenge: false, fireParticles: [], objects: [], damageFlashTimer: 0, currentChallengeOptions: [], heldPowerup: null, slowdownTimer: 0, shieldActive: false, shieldTimer: 0, powerupFlashTimer: 0 },
+            { id: 1, distance: 0, score: 0, lives: 3, nitro: 100, currentLevelIndex: 0, playerX: 0, speed: 0, movementTimeAccumulator: 0, inChallenge: false, fireParticles: [], objects: [], damageFlashTimer: 0, currentChallengeOptions: [], heldPowerup: null, slowdownTimer: 0, shieldActive: false, shieldTimer: 0, powerupFlashTimer: 0 }
+        ];
+
+        const maxSpeedNormal = 8.5;
+        const maxSpeedNitro = 15;
+        const acceleration = 0.15;
+        const deceleration = 0.08;
+        const braking = 0.35;
+
+        const layersData = [
+            {name: "1. Física", color: "#2a2b30", errors: [{name: "Cable suelto o mal conectado", causa: "El conector RJ45 no quedó bien insertado.", correct: "Verificar que el cable esté bien conectado y en buen estado.", wrong: ["Cambiar las direcciones IP estáticas.", "Configurar el protocolo Spanning Tree (STP)."]}, {name: "Cable dañado (Corte o doblez)", causa: "El cable tiene cortes o dobleces.", correct: "Reemplazar el cable dañado. Evitar dobleces.", wrong: ["Limpiar el puerto con aire comprimido.", "Cambiar el canal Wi-Fi del router."]}]},
+            {name: "2. Enlace de Datos", color: "#1e2029", errors: [{name: "Tabla MAC llena (o desbordada)", causa: "Demasiados dispositivos o ataques de MAC flooding.", correct: "Reiniciar el switch o activar port-security.", wrong: ["Modificar las reglas del Firewall.", "Cambiar la dirección IP del Gateway."]}, {name: "Bucles de Capa 2 (Loops)", causa: "Conexiones redundantes sin STP.", correct: "Activar STP (Spanning Tree Protocol).", wrong: ["Usar cableado blindado físico.", "Configurar rutas estáticas en los routers."]}]},
+            {name: "3. Red", color: "#1c2424", errors: [{name: "IP incorrecta o mal configurada", causa: "Dirección IP inválida o fuera de rango.", correct: "Verificar la IP, máscara y gateway configurados.", wrong: ["Revisar las direcciones MAC.", "Activar el protocolo Spanning Tree."]}, {name: "Gateway no alcanzable", causa: "El dispositivo no puede comunicarse con su puerta de enlace.", correct: "Verificar la IP del gateway y la conectividad física.", wrong: ["Cambiar el formato a UTF-8.", "Cerrar las sesiones colgadas."]}]},
+            {name: "4. Transporte", color: "#261d26", errors: [{name: "Puerto cerrado", causa: "No hay ninguna aplicación escuchando en ese puerto.", correct: "Verificar que el servicio esté activo en el puerto correcto.", wrong: ["Revisar cables físicos.", "Modificar las tablas de enrutamiento IP."]}]},
+            {name: "5. Sesión", color: "#26261d", errors: [{name: "Sesión no establecida", causa: "Una de las aplicaciones rechaza la sesión.", correct: "Verificar disponibilidad del servicio y configuración.", wrong: ["Verificar los conectores RJ45.", "Cambiar la métrica de los routers."]}]},
+            {name: "6. Presentación", color: "#1a1a2b", errors: [{name: "Formato no soportado", causa: "El receptor no puede interpretar el formato recibido.", correct: "Usar formatos estándar y compatibles.", wrong: ["Revisar las conexiones redundantes.", "Configurar rutas estáticas."]}]},
+            {name: "7. Aplicación", color: "#1d291d", errors: [{name: "Servicio no disponible", causa: "El servidor de la aplicación está caído.", correct: "Verificar estado del servicio y logs del servidor.", wrong: ["Usar cableado blindado STP físico.", "Revisar la tabla de direcciones MAC."]}]}
+        ];
+
+        const keys = { w: false, a: false, s: false, d: false, Shift: false, q: false, ArrowUp: false, ArrowLeft: false, ArrowDown: false, ArrowRight: false, Enter: false, Backspace: false };
+
+        function playTransitionSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                // Sonido cálido y sutil, pero con más presencia
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(460, audioCtx.currentTime); 
+                osc.frequency.exponentialRampToValueAtTime(350, audioCtx.currentTime + 0.18); 
+                
+                // Le subimos más el volumen para que se perciba claramente al presionar enter/cambiar
+                gainNode.gain.setValueAtTime(0.60, audioCtx.currentTime); // Volumen restaurado para escuchar el cambio de contenedor
+                gainNode.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.18);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.18);
+            } catch (e) {
+                console.log("Audio Context activo.");
+            }
+        }
+
+        function exitToMainMenu() {
+            try {
+                gameRunning = false; 
+                isPaused = false;
+                // Apagar de raíz los efectos de turbo de los vehículos
+                try { if(turbocarroAudioP1) turbocarroAudioP1.pause(); } catch(e){}
+                try { if(turbocarroAudioP2) turbocarroAudioP2.pause(); } catch(e){}
+                // Apagar por completo la música o bucle de notas de la carrera para evitar que se combinen
+                stopMusicLoop();
+                if (typeof fondoMusic !== 'undefined' && fondoMusic) {
+                    try { fondoMusic.pause(); } catch(e){}
+                }
+                if (gameLoopId) cancelAnimationFrame(gameLoopId);
+            } catch(e) { console.log(e); }
+            
+            const idsToHide = ['screen-pause', 'screen-gameover', 'screen-win', 'screen-welcome', 'game-wrapper', 'hud-container'];
+            idsToHide.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            
+            const lobby = document.getElementById('lobby-container');
+            if (lobby) {
+                lobby.classList.remove('hidden');
+                lobby.style.opacity = '1';
+                lobby.style.display = 'flex';
+                window.scrollTo(0,0);
+            }
+            
+            // Iniciar por sí sola e inmediatamente la música de fondo en el lobby
+            if (typeof menuFondoAudio !== 'undefined' && menuFondoAudio) {
+                try {
+                    menuFondoAudio.currentTime = 0;
+                    menuFondoAudio.play().catch(e => console.log("Auto-play al volver"));
+                } catch(e){}
+            }
+        }
+
+        window.addEventListener('keydown', e => {
+            if (['Space', 'Shift', 'ArrowUp', 'ArrowDown', 'Enter'].includes(e.key)) e.preventDefault();
+            if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && gameRunning) { togglePause(); return; }
+            
+            if (gameRunning && players[0].inChallenge) {
+                if (e.key === '1') { evaluateIndividualAnswer(0, players[0].currentChallengeOptions[0].isCorrect); return; }
+                if (e.key === '2') { evaluateIndividualAnswer(0, players[0].currentChallengeOptions[1].isCorrect); return; }
+                if (e.key === '3') { evaluateIndividualAnswer(0, players[0].currentChallengeOptions[2].isCorrect); return; }
+            }
+            if (gameRunning && gameMode === '2P' && players[1].inChallenge) {
+                if (e.key === '8') { evaluateIndividualAnswer(1, players[1].currentChallengeOptions[0].isCorrect); return; }
+                if (e.key === '9') { evaluateIndividualAnswer(1, players[1].currentChallengeOptions[1].isCorrect); return; }
+                if (e.key === '0') { evaluateIndividualAnswer(1, players[1].currentChallengeOptions[2].isCorrect); return; }
+            }
+
+            if (e.key.toLowerCase() === 'w') keys['w'] = true;
+            if (e.key.toLowerCase() === 'a') keys['a'] = true;
+            if (e.key.toLowerCase() === 's') keys['s'] = true;
+            if (e.key.toLowerCase() === 'd') keys['d'] = true;
+            if (e.key === 'Shift') keys['Shift'] = true;
+            if (e.key.toLowerCase() === 'q') { keys['q'] = true; if(gameRunning && !isPaused) usePowerup(0); }
+            if (e.key === 'ArrowUp') keys['ArrowUp'] = true;
+            if (e.key === 'ArrowLeft') keys['ArrowLeft'] = true;
+            if (e.key === 'ArrowDown') keys['ArrowDown'] = true;
+            if (e.key === 'ArrowRight') keys['ArrowRight'] = true;
+            if (e.key === 'Enter') keys['Enter'] = true;
+            if (e.key === 'Backspace') { if (document.activeElement.tagName === 'INPUT') return; e.preventDefault(); keys['Backspace'] = true; if(gameRunning && !isPaused) usePowerup(1); }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.key.toLowerCase() === 'w') keys['w'] = false;
+            if (e.key.toLowerCase() === 'a') keys['a'] = false;
+            if (e.key.toLowerCase() === 's') keys['s'] = false;
+            if (e.key.toLowerCase() === 'd') keys['d'] = false;
+            if (e.key === 'Shift') keys['Shift'] = false;
+            if (e.key.toLowerCase() === 'q') keys['q'] = false;
+            if (e.key === 'ArrowUp') keys['ArrowUp'] = false;
+            if (e.key === 'ArrowLeft') keys['ArrowLeft'] = false;
+            if (e.key === 'ArrowDown') keys['ArrowDown'] = false;
+            if (e.key === 'ArrowRight') keys['ArrowRight'] = false;
+            if (e.key === 'Enter') keys['Enter'] = false;
+            if (e.key === 'Backspace') keys['Backspace'] = false;
+        });
+
+        let audioCtx = null;
+        let engineOscillator = null, engineGain = null;
+        let musicPlaying = false;
+
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        function playSound(type, options = {}) {
+            try {
+                const ctx = getAudioCtx();
+                const now = ctx.currentTime;
+                if (type === 'engine' || type === 'engine_update') return;
+                else if (type === 'engine_stop') {
+                    if (engineOscillator) { 
+                        try { engineOscillator.stop(); } catch(e){}
+                        engineOscillator = null; engineGain = null; 
+                    }
+                } else if (type === 'nitro') {
+                    const osc = ctx.createOscillator(); const g = ctx.createGain();
+                    osc.type = 'square'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+                    g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.2);
+                } else if (type === 'crash') {
+                    const bufSrc = ctx.createBufferSource(); const bufSize = ctx.sampleRate * 0.35;
+                    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+                    const data = buf.getChannelData(0);
+                    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2);
+                    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.5, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    bufSrc.buffer = buf; bufSrc.connect(g2); g2.connect(ctx.destination); bufSrc.start(now);
+                } else if (type === 'collect_heart') {
+                    [523, 659, 784].forEach((freq, i) => {
+                        const osc = ctx.createOscillator(); const g = ctx.createGain();
+                        osc.type = 'sine'; osc.frequency.value = freq;
+                        g.gain.setValueAtTime(0, now + i * 0.07); g.gain.linearRampToValueAtTime(0.15, now + i * 0.07 + 0.04); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.18);
+                        osc.connect(g); g.connect(ctx.destination); osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.18);
+                    });
+                } else if (type === 'collect_nitro') {
+                    const osc = ctx.createOscillator(); const g = ctx.createGain();
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(900, now + 0.12);
+                    g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.15);
+                } else if (type === 'powerup_collect') {
+                    [400, 600, 800, 1000].forEach((freq, i) => {
+                        const osc = ctx.createOscillator(); const g = ctx.createGain();
+                        osc.type = 'square'; osc.frequency.value = freq;
+                        g.gain.setValueAtTime(0, now + i * 0.06); g.gain.linearRampToValueAtTime(0.12, now + i * 0.06 + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.15);
+                        osc.connect(g); g.connect(ctx.destination); osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.15);
+                    });
+                } else if (type === 'powerup_launch') {
+                    const osc = ctx.createOscillator(); const g = ctx.createGain();
+                    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(200, now + 0.25);
+                    g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'shield_on') {
+                    [300, 500, 700].forEach((freq, i) => {
+                        const osc = ctx.createOscillator(); const g = ctx.createGain();
+                        osc.type = 'sine'; osc.frequency.value = freq;
+                        g.gain.setValueAtTime(0.1, now + i * 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.15);
+                        osc.connect(g); g.connect(ctx.destination); osc.start(now + i * 0.05); osc.stop(now + i * 0.05 + 0.15);
+                    });
+                } else if (type === 'level_up') {
+                    [523, 659, 784, 1047].forEach((freq, i) => {
+                        const osc = ctx.createOscillator(); const g = ctx.createGain();
+                        osc.type = 'triangle'; osc.frequency.value = freq;
+                        g.gain.setValueAtTime(0.18, now + i * 0.09); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+                        osc.connect(g); g.connect(ctx.destination); osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.25);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        let musicLoop = null;
+        function startMusicLoop() {
+            if (musicPlaying) return;
+            musicPlaying = true;
+            const notes = [55, 58, 62, 65, 69, 65, 62, 58];
+            let noteIdx = 0;
+            function playNextNote() {
+                if (!musicPlaying || !gameRunning) return;
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const freq = notes[noteIdx % notes.length] * 2;
+                    const osc = ctx.createOscillator(); const g = ctx.createGain();
+                    osc.type = 'sine'; osc.frequency.value = freq;
+                    g.gain.setValueAtTime(0.04, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.55);
+                    noteIdx++;
+                } catch(e){}
+                musicLoop = setTimeout(playNextNote, 350);
+            }
+            playNextNote();
+        }
+        function stopMusicLoop() {
+            musicPlaying = false;
+            if (musicLoop) { clearTimeout(musicLoop); musicLoop = null; }
+        }
+
+        const POWERUP_DEFS = {
+            ping_muerte: { icon: '💀', name: 'Ping Muerte', desc: 'Ralentiza rival', color: '#ff3300' },
+            firewall:   { icon: '🛡️', name: 'Firewall',    desc: 'Escudo anti-bugs', color: '#00aaff' },
+            ddos:       { icon: '⚡', name: 'DDoS Boost',  desc: '+Nitro instantáneo', color: '#ffcc00' },
+        };
+        const POWERUP_KEYS = Object.keys(POWERUP_DEFS);
+
+        function usePowerup(playerId) {
+            const p = players[playerId];
+            if (!p.heldPowerup || p.inChallenge) return;
+            const type = p.heldPowerup;
+            p.heldPowerup = null;
+            updatePowerupHUD(playerId, null);
+            playSound('powerup_launch');
+            if (type === 'ping_muerte') {
+                const target = players[1 - playerId];
+                target.slowdownTimer = 240;
+                target.damageFlashTimer = 10;
+            } else if (type === 'firewall') {
+                p.shieldActive = true;
+                p.shieldTimer = 300;
+                playSound('shield_on');
+            } else if (type === 'ddos') {
+                p.nitro = Math.min(100, p.nitro + 70);
+                playSound('collect_nitro');
+            }
+        }
+
+        function updatePowerupHUD(playerId, powerupKey) {
+            const span = document.getElementById(`p${playerId + 1}-powerup-name`);
+            if (!span) return;
+            if (powerupKey && POWERUP_DEFS[powerupKey]) {
+                const def = POWERUP_DEFS[powerupKey];
+                span.textContent = `${def.icon} ${def.name}`;
+                span.style.color = def.color;
+            } else {
+                span.textContent = '—';
+                span.style.color = '#ffff00';
+            }
+        }
+
+        function getTrackCurve(pos, layerIndex) {
+            const layer = layerIndex !== undefined ? layerIndex : 0;
+            const baseAmp   = 0.45 + layer * 0.12;
+            const baseFreq1 = 350  - layer * 30;
+            const baseFreq2 = 750  - layer * 60;
+            const baseFreq3 = 150  - layer * 12;
+            const amp3      = 0.12 + layer * 0.04;
+            return Math.sin(pos / Math.max(baseFreq1, 80)) * baseAmp
+                 + Math.cos(pos / Math.max(baseFreq2, 200)) * 0.35
+                 + Math.sin(pos / Math.max(baseFreq3, 55)) * amp3;
+        }
+
+        function updateContinuousObjects(p) {
+            if (p.objects.length < 15) {
+                let lastDist = p.objects.length > 0 ? p.objects[p.objects.length - 1].distance : p.distance + 300;
+                let nextDist = lastDist + 300 + Math.random() * 200;
+                let rand = Math.random();
+                let chosenType = 'bug'; 
+                if (rand > 0.40 && rand <= 0.62) { chosenType = 'heart'; }
+                else if (rand > 0.62 && rand <= 0.78) { chosenType = 'micronitro'; }
+                else if (rand > 0.78 && rand <= 0.92) { chosenType = 'powerpack'; }
+                let powerupType = POWERUP_KEYS[Math.floor(Math.random() * POWERUP_KEYS.length)];
+                p.objects.push({ distance: nextDist, lane: (Math.random() * 1.1) - 0.55, type: chosenType, collected: false, powerupType });
+            }
+            p.objects = p.objects.filter(obj => obj.distance > p.distance - 100);
+        }
+
+        function resizeCanvasElements() {
+            if (gameMode === '2P') {
+                document.getElementById('hud-container').style.width = "1100px";
+                document.getElementById('game-wrapper').style.width = "1100px";
+                document.getElementById('view-p2').classList.remove('hidden');
+                canvasP1.width = 545; canvasP1.height = 450;
+                canvasP2.width = 545; canvasP2.height = 450;
+            } else {
+                document.getElementById('hud-container').style.width = "800px";
+                document.getElementById('game-wrapper').style.width = "800px";
+                document.getElementById('view-p2').classList.add('hidden');
+                canvasP1.width = 800; canvasP1.height = 450;
+            }
+        }
+
+        function setupAndStart(mode) {
+            gameMode = mode;
+            document.getElementById('hud-container').classList.remove('hidden');
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('hud-p2').className = (gameMode === '2P') ? "hud p2-hud" : "hud p2-hud hidden";
+            resizeCanvasElements();
+            initGame();
+        }
+
+        function initGame() {
+            // Apagar por completo la música ambiental del menú
+            try { if(menuFondoAudio) menuFondoAudio.pause(); } catch(e){}
+                try { if(carroAvanzandoAudioP1) { carroAvanzandoAudioP1.pause(); carroAvanzandoAudioP1.currentTime = 0; } } catch(e){}
+                try { if(carroAvanzandoAudioP2) { carroAvanzandoAudioP2.pause(); carroAvanzandoAudioP2.currentTime = 0; } } catch(e){}
+            try { if(fondoMusic) fondoMusic.pause(); } catch(e){}
+            
+            // Activar rugido de motor inicial bloqueando avance por 2 segundos
+            bloqueoInicioCarrera = true;
+            if (typeof aceleronAudio !== 'undefined') {
+                try {
+                    // Amplificación por Web Audio API para que suene fuertísimo (300% de potencia)
+                    if (typeof audioCtx !== 'undefined' && audioCtx) {
+                        if (!aceleronAudio._connected) {
+                            let source = audioCtx.createMediaElementSource(aceleronAudio);
+                            let highGain = audioCtx.createGain();
+                            highGain.gain.setValueAtTime(5.5, audioCtx.currentTime); // 550% de volumen súper fuerte
+                            source.connect(highGain);
+                            highGain.connect(audioCtx.destination);
+                            aceleronAudio._connected = true;
+                        }
+                    }
+                    aceleronAudio.volume = 1.0;
+                    aceleronAudio.currentTime = 0;
+                    aceleronAudio.play().catch(e => {});
+                } catch(e){
+                    aceleronAudio.currentTime = 0;
+                    aceleronAudio.play().catch(e => {});
+                }
+                
+                // Cortar a los 2 segundos exactos y liberar los controles de avance
+                setTimeout(() => {
+                    try { aceleronAudio.pause(); } catch(e){}
+                    bloqueoInicioCarrera = false;
+                }, 2000);
+            }
+            lastTime = performance.now();
+            isPaused = false;
+            players.forEach((p) => {
+                p.distance = 0; p.score = 0; p.lives = 3; p.nitro = 100; p.speed = 0; p.playerX = 0;
+                p.currentLevelIndex = 0; p.movementTimeAccumulator = 0; p.inChallenge = false;
+                p.objects = []; p.fireParticles = []; p.damageFlashTimer = 0; p.currentChallengeOptions = [];
+                p.heldPowerup = null; p.slowdownTimer = 0; p.shieldActive = false; p.shieldTimer = 0; p.powerupFlashTimer = 0;
+                updatePowerupHUD(p.id, null);
+                updateContinuousObjects(p);
+            });
+            document.getElementById('quiz-p1').classList.add('hidden');
+            document.getElementById('quiz-p2').classList.add('hidden');
+            document.getElementById('screen-pause').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.add('hidden');
+            document.getElementById('screen-win').classList.add('hidden');
+            gameRunning = true;
+            stopMusicLoop();
+            setTimeout(startMusicLoop, 500);
+            gameLoopId = window.requestAnimationFrame(gameLoop);
+        }
+
+        function togglePause() {
+            if (!gameRunning) return;
+            isPaused = !isPaused;
+            if (isPaused) { try { turbocarroAudioP1.pause(); turbocarroAudioP2.pause(); } catch(e){}
+                try { if(carroAvanzandoAudioP1) { carroAvanzandoAudioP1.pause(); carroAvanzandoAudioP1.currentTime = 0; } } catch(e){}
+                try { if(carroAvanzandoAudioP2) { carroAvanzandoAudioP2.pause(); carroAvanzandoAudioP2.currentTime = 0; } } catch(e){} }
+            if (isPaused) { document.getElementById('screen-pause').classList.remove('hidden'); }
+            else { document.getElementById('screen-pause').classList.add('hidden'); lastTime = performance.now(); gameLoopId = window.requestAnimationFrame(gameLoop); }
+        }
+
+        function resumeGame() { if (isPaused) togglePause(); }
+        function restartCurrentMatch() { document.getElementById('screen-pause').classList.add('hidden'); initGame(); }
+
+        function launchIndividualChallenge(pId) {
+            const p = players[pId];
+            p.inChallenge = true;
+            p.speed = 0;
+            // Apagar inmediatamente audios del motor al entrar a preguntas
+            try { if(turbocarroAudioP1) turbocarroAudioP1.pause(); } catch(e){}
+            try { if(turbocarroAudioP2) turbocarroAudioP2.pause(); } catch(e){}
+            const layer = layersData[p.currentLevelIndex];
+            const randomError = layer.errors[Math.floor(Math.random() * layer.errors.length)];
+            const prefix = pId === 0 ? "p1" : "p2";
+            const overlay = document.getElementById(`quiz-${prefix}`);
+            const desc = document.getElementById(`desc-${prefix}`);
+            const optsContainer = document.getElementById(`options-${prefix}`);
+            if (pId === 0) { document.getElementById('title-p1-text').innerText = gameMode === '1P' ? "⚠️ DESAFÍO OSI" : "⚠️ TRIVIA OSI - JUGADOR 1"; }
+            desc.innerHTML = `<strong>ERROR:</strong> ${randomError.name}<br><strong>CAUSA:</strong> ${randomError.causa}<br><br>¿Solución para Capa ${layer.name}?`;
+            optsContainer.innerHTML = "";
+            let opcionesPool = [{ text: randomError.correct, isCorrect: true }, { text: randomError.wrong[0], isCorrect: false }, { text: randomError.wrong[1], isCorrect: false }];
+            opcionesPool.sort(() => Math.random() - 0.5);
+            p.currentChallengeOptions = opcionesPool;
+            const p1Keys = ["1", "2", "3"];
+            const p2Keys = ["8", "9", "0"];
+            opcionesPool.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option";
+                let keyIndicator = pId === 0 ? p1Keys[idx] : p2Keys[idx];
+                btn.innerText = `[${keyIndicator}] ${opt.text}`;
+                btn.onclick = (e) => { e.stopPropagation(); evaluateIndividualAnswer(pId, opt.isCorrect); };
+                optsContainer.appendChild(btn);
+            });
+            overlay.classList.remove('hidden');
+        }
+
+        function evaluateIndividualAnswer(pId, isCorrect) {
+            const p = players[pId];
+            const prefix = pId === 0 ? "p1" : "p2";
+            document.getElementById(`quiz-${prefix}`).classList.add('hidden');
+            p.inChallenge = false;
+            p.currentChallengeOptions = [];
+            if (isCorrect) {
+                p.score += 500; if(p.lives < 5) p.lives++;
+                playSound('level_up');
+                if (p.currentLevelIndex === 6) {
+                    gameRunning = false;
+                    if (gameMode === '1P') {
+                        document.getElementById('win-subtitle').innerText = `¡SISTEMA TOTALMENTE INTERCONECTADO!`;
+                        document.getElementById('final-score-win').innerText = `Puntuación Final: ${p.score} Puntos`;
+                    } else {
+                        document.getElementById('win-subtitle').innerText = `🏆 ¡EL JUGADOR ${pId + 1} HA GANADO EL ENFRENTAMIENTO!`;
+                        document.getElementById('final-score-win').innerText = `P1: ${players[0].score} pts | P2: ${players[1].score} pts`;
+                    }
+                    document.getElementById('screen-win').classList.remove('hidden');
+                    return;
+                } else { p.currentLevelIndex++; }
+            } else {
+                p.lives--; p.score = Math.max(0, p.score - 200);
+                p.damageFlashTimer = 15;
+                if (p.lives <= 0) { triggerGameOver(pId); return; }
+            }
+            p.movementTimeAccumulator = 0;
+        }
+
+        function updatePlayerPhysics(p, deltaTime) {
+            if (bloqueoInicioCarrera) {
+                p.speed = 0;
+                return;
+            }
+            if (p.damageFlashTimer > 0) p.damageFlashTimer--;
+            if (p.slowdownTimer > 0) p.slowdownTimer--;
+            if (p.shieldTimer > 0) { p.shieldTimer--; if (p.shieldTimer <= 0) p.shieldActive = false; }
+            if (p.powerupFlashTimer > 0) p.powerupFlashTimer--;
+
+            if (p.inChallenge) {
+                let audioAvanzar = p.id === 0 ? carroAvanzandoAudioP1 : carroAvanzandoAudioP2;
+                if(audioAvanzar) { audioAvanzar.pause(); audioAvanzar.currentTime = 0; }
+                return;
+            }
+            let isAccelerating = p.id === 0 ? keys['w'] : keys['ArrowUp'];
+            let isBraking = p.id === 0 ? keys['s'] : keys['ArrowDown'];
+            let turnLeft = p.id === 0 ? keys['a'] : keys['ArrowLeft'];
+            let turnRight = p.id === 0 ? keys['d'] : keys['ArrowRight'];
+            let isNitro = p.id === 0 ? keys['Shift'] : keys['Enter'];
+
+            let targetMaxSpeed = maxSpeedNormal;
+            if (p.slowdownTimer > 0) targetMaxSpeed = maxSpeedNormal * 0.35;
+            let nitroActivo = isNitro && p.nitro > 5 && isAccelerating;
+            let currentCanvas = p.id === 0 ? canvasP1 : canvasP2;
+
+            // Comprobar estrictamente si queda combustible en el tanque, la tecla está oprimida y el juego corre
+            if (nitroActivo && p.nitro > 0 && gameRunning && !isPaused && !document.hidden && !p.inChallenge) {
+                targetMaxSpeed = p.slowdownTimer > 0 ? maxSpeedNormal * 0.5 : maxSpeedNitro;
+                p.nitro -= 0.6;
+                
+                if (p.id === 0) {
+                    if (turbocarroAudioP1.paused) {
+                        turbocarroAudioP1.currentTime = 0;
+                        turbocarroAudioP1.play().catch(e => {});
+                    }
+                } else {
+                    if (turbocarroAudioP2.paused) {
+                        turbocarroAudioP2.currentTime = 0;
+                        turbocarroAudioP2.play().catch(e => {});
+                    }
+                }
+
+                let lateralInertia = turnLeft ? 2.5 : (turnRight ? -2.5 : 0);
+                for (let i = 0; i < 3; i++) {
+                    p.fireParticles.push({
+                        x: (currentCanvas.width / 2) + (Math.random() * 26 - 13), y: currentCanvas.height - 35,
+                        vx: Math.random() * 4 - 2 + lateralInertia, vy: Math.random() * 5 + 4,
+                        size: Math.random() * 10 + 7, alpha: 1.0, color: Math.random() > 0.4 ? '#ff3300' : '#ffcc00'
+                    });
+                }
+            } else { 
+                if (p.nitro < 100) p.nitro += 0.25; 
+                
+                // Forzar apagado inmediato del sonido si no se pulsa la tecla o el tanque está vacío
+                if (p.id === 0) {
+                    if (turbocarroAudioP1 && !turbocarroAudioP1.paused) {
+                        turbocarroAudioP1.pause();
+                    }
+                } else {
+                    if (turbocarroAudioP2 && !turbocarroAudioP2.paused) {
+                        turbocarroAudioP2.pause();
+                    }
+                }
+            }
+
+            // Control definitivo, seguro e independiente por jugador del sonido y avance
+            let audioAvanzar = p.id === 0 ? carroAvanzandoAudioP1 : carroAvanzandoAudioP2;
+            
+            let q1V = document.getElementById('quiz-p1') && !document.getElementById('quiz-p1').classList.contains('hidden');
+            let q2V = document.getElementById('quiz-p2') && !document.getElementById('quiz-p2').classList.contains('hidden');
+            
+            // Evaluamos de forma 100% individual para no congelar al jugador rival libre
+            let estaEnPregunta = false;
+            if (p.id === 0) {
+                estaEnPregunta = p.inChallenge || q1V;
+            } else {
+                estaEnPregunta = p.inChallenge || q2V;
+            }
+            
+            if (estaEnPregunta) {
+                isAccelerating = false;
+                p.speed = 0;
+                if (audioAvanzar && !audioAvanzar.paused) {
+                    audioAvanzar.pause();
+                    audioAvanzar.currentTime = 0;
+                }
+            }
+
+            let intentandoNitro = isNitro && p.nitro > 0.5;
+
+            if (gameRunning && !isPaused && !document.hidden && !bloqueoInicioCarrera && !estaEnPregunta && isAccelerating && !intentandoNitro) {
+                if (audioAvanzar.paused) {
+                    audioAvanzar.play().catch(e => {});
+                }
+            } else {
+                if (audioAvanzar && !audioAvanzar.paused) {
+                    audioAvanzar.pause();
+                    audioAvanzar.currentTime = 0;
+                }
+            }
+
+            if (isAccelerating) { 
+                if (p.speed < targetMaxSpeed) p.speed += acceleration; 
+                else p.speed -= deceleration; 
+            }
+            else if (isBraking) { 
+                if (p.speed > -1.5) p.speed -= braking; 
+            }
+            else {
+                if (p.speed > 0) p.speed -= deceleration; 
+                if (p.speed < 0) p.speed += deceleration;
+                if (Math.abs(p.speed) < 0.1) p.speed = 0;
+            }
+
+            if (Math.abs(p.speed) > 0.5) {
+                let turnFactor = p.speed / maxSpeedNitro;
+                if (turnLeft) p.playerX -= 0.045 * (turnFactor + 0.45);
+                if (turnRight) p.playerX += 0.045 * (turnFactor + 0.45);
+            }
+
+            p.playerX -= getTrackCurve(p.distance, p.currentLevelIndex) * (p.speed / maxSpeedNitro) * 0.04;
+            if (p.playerX < -1.3) p.playerX = -1.3; 
+            if (p.playerX > 1.3) p.playerX = 1.3;
+            p.distance += p.speed;
+
+            if (isAccelerating && p.speed > 0.1) {
+                p.movementTimeAccumulator += deltaTime;
+                if (p.movementTimeAccumulator >= CHALLENGE_INTERVAL) { launchIndividualChallenge(p.id); }
+            }
+
+            p.fireParticles.forEach(part => { part.x += part.vx; part.y += part.vy; part.size *= 0.92; part.alpha -= 0.04; });
+            p.fireParticles = p.fireParticles.filter(part => part.alpha > 0 && part.size > 1);
+
+            p.objects.forEach(obj => {
+                if (!obj.collected && Math.abs(p.distance - obj.distance) < 28) {
+                    if (Math.abs(p.playerX - obj.lane) < 0.34) {
+                        obj.collected = true;
+                        if (obj.type === 'bug') {
+                            if (p.shieldActive) {
+                                p.shieldActive = false; p.shieldTimer = 0;
+                                p.powerupFlashTimer = 20;
+                                playSound('shield_on');
+                            } else {
+                                p.lives--; p.score = Math.max(0, p.score - 100); p.speed *= 0.25;
+                                p.damageFlashTimer = 12;
+                                playSound('crash');
+                                if (p.lives <= 0) { triggerGameOver(p.id); }
+                            }
+                        } else if (obj.type === 'heart') {
+                            p.score += 150; if(p.lives < 5) p.lives++;
+                            playSound('collect_heart');
+                        } else if (obj.type === 'micronitro') {
+                            p.nitro = Math.min(100, p.nitro + 50); p.score += 75;
+                            playSound('collect_nitro');
+                        } else if (obj.type === 'powerpack') {
+                            if (!p.heldPowerup) {
+                                p.heldPowerup = obj.powerupType;
+                                updatePowerupHUD(p.id, obj.powerupType);
+                                p.powerupFlashTimer = 25;
+                                playSound('powerup_collect');
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function triggerGameOver(playerId) {
+            if (gameMode === '1P') {
+                gameRunning = false;
+                document.getElementById('final-stats-lost').innerText = `Te quedaste en la capa: ${layersData[players[0].currentLevelIndex].name} | Puntos: ${players[0].score}`;
+                document.getElementById('screen-gameover').classList.remove('hidden');
+            } else {
+                const p = players[playerId];
+                const prefix = playerId === 0 ? "p1" : "p2";
+                document.getElementById(`quiz-${prefix}`).classList.add('hidden');
+                const resetOverlay = document.getElementById(`reset-overlay-${prefix}`);
+                if (resetOverlay) {
+                    resetOverlay.classList.remove('hidden');
+                    setTimeout(() => resetOverlay.classList.add('hidden'), 2000);
+                }
+                p.distance = 0;
+                p.score = Math.max(0, p.score - 200); 
+                p.lives = 3; p.nitro = 100; p.speed = 0; p.playerX = 0;
+                p.currentLevelIndex = 0; p.movementTimeAccumulator = 0; p.inChallenge = false;
+                p.objects = []; p.fireParticles = []; p.damageFlashTimer = 0; p.currentChallengeOptions = [];
+                p.heldPowerup = null; p.slowdownTimer = 0; p.shieldActive = false; p.shieldTimer = 0; p.powerupFlashTimer = 0;
+                updatePowerupHUD(playerId, null);
+                updateContinuousObjects(p);
+            }
+        }
+
+        function gameLoop(timestamp) {
+            if (!gameRunning || isPaused) return;
+            let deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+            // Sincronización matemática perfecta y equitativa para ambos jugadores (Sin ventajas ni retrasos)
+            let fixedDelta = Math.min(deltaTime, 25);
+            updatePlayerPhysics(players[0], fixedDelta); 
+            updateContinuousObjects(players[0]);
+            if (gameMode === '2P') {
+                updatePlayerPhysics(players[1], fixedDelta);
+                updateContinuousObjects(players[1]);
+            }
+            drawScreenView(players[0], ctx1, canvasP1);
+            if (gameMode === '2P') { drawScreenView(players[1], ctx2, canvasP2); }
+            document.getElementById('p1-lives').innerText = players[0].lives;
+            document.getElementById('p1-score').innerText = players[0].score;
+            document.getElementById('p1-level-num').innerText = players[0].currentLevelIndex + 1;
+            document.getElementById('p1-layer').innerText = layersData[players[0].currentLevelIndex].name;
+            document.getElementById('p1-nitro').style.width = players[0].nitro + "%";
+            if (gameMode === '2P') {
+                document.getElementById('p2-lives').innerText = players[1].lives;
+                document.getElementById('p2-score').innerText = players[1].score;
+                document.getElementById('p2-level-num').innerText = players[1].currentLevelIndex + 1;
+                document.getElementById('p2-layer').innerText = layersData[players[1].currentLevelIndex].name;
+                document.getElementById('p2-nitro').style.width = players[1].nitro + "%";
+            }
+            gameLoopId = window.requestAnimationFrame(gameLoop);
+        }
+
+        function drawScreenView(p, currentCtx, currentCanvas) {
+            currentCtx.clearRect(0, 0, currentCanvas.width, currentCanvas.height);
+            let currentBg = layersData[p.currentLevelIndex].color;
+            let horizon = currentCanvas.height / 2;
+            let isSkyLayer = p.currentLevelIndex >= 4;
+
+            let isIncomingChallenge = (p.movementTimeAccumulator >= CHALLENGE_INTERVAL - 2000);
+            if (isIncomingChallenge && !p.inChallenge && Math.floor(p.movementTimeAccumulator / 200) % 2 === 0) {
+                currentBg = "#3c3c10";
+            }
+
+            if (isSkyLayer) {
+                let skyGrad = currentCtx.createLinearGradient(0, 0, 0, horizon);
+                skyGrad.addColorStop(0, "#010314");    
+                skyGrad.addColorStop(0.3, "#070b24");  
+                skyGrad.addColorStop(0.65, "#18113c"); 
+                skyGrad.addColorStop(0.9, "#3d1348");  
+                skyGrad.addColorStop(1, "#541e42");    
+                currentCtx.fillStyle = skyGrad;
+                currentCtx.fillRect(0, 0, currentCanvas.width, horizon);
+                currentCtx.fillStyle = "#ffffff";
+                for (let s = 1; s <= 40; s++) {
+                    let starX = (s * 53) % currentCanvas.width;
+                    let starY = (s * 23) % (horizon - 15);
+                    let starAlpha = ((s + Math.floor(p.distance / 35)) % 5 === 0) ? 0.3 : 0.95;
+                    currentCtx.save(); currentCtx.globalAlpha = starAlpha;
+                    currentCtx.fillRect(starX, starY, s % 3 === 0 ? 2 : 1, s % 3 === 0 ? 2 : 1);
+                    currentCtx.restore();
+                }
+                currentCtx.save();
+                currentCtx.fillStyle = "rgba(25, 10, 35, 0.7)";
+                let mountainOffsetFar = (p.distance * 0.05) % currentCanvas.width;
+                for (let m = -1; m <= 2; m++) {
+                    let startX = (m * currentCanvas.width) - mountainOffsetFar;
+                    currentCtx.beginPath();
+                    currentCtx.moveTo(startX, horizon);
+                    currentCtx.quadraticCurveTo(startX + currentCanvas.width * 0.25, horizon - 55, startX + currentCanvas.width * 0.5, horizon - 15);
+                    currentCtx.quadraticCurveTo(startX + currentCanvas.width * 0.75, horizon - 65, startX + currentCanvas.width, horizon);
+                    currentCtx.fill();
+                }
+                currentCtx.fillStyle = "rgba(40, 15, 50, 0.85)";
+                let mountainOffsetNear = (p.distance * 0.1) % currentCanvas.width;
+                for (let m = -1; m <= 2; m++) {
+                    let startX = (m * currentCanvas.width) - mountainOffsetNear;
+                    currentCtx.beginPath();
+                    currentCtx.moveTo(startX, horizon);
+                    currentCtx.quadraticCurveTo(startX + currentCanvas.width * 0.3, horizon - 35, startX + currentCanvas.width * 0.6, horizon - 10);
+                    currentCtx.quadraticCurveTo(startX + currentCanvas.width * 0.8, horizon - 45, startX + currentCanvas.width, horizon);
+                    currentCtx.fill();
+                }
+                currentCtx.restore();
+                currentCtx.fillStyle = "rgba(22, 12, 38, 0.45)";
+                for (let n = 0; n < 2; n++) {
+                    let cx = ((n * 400) - (p.distance * 0.12)) % (currentCanvas.width + 200) - 100;
+                    currentCtx.beginPath();
+                    currentCtx.moveTo(cx, horizon);
+                    currentCtx.bezierCurveTo(cx + 40, horizon - 25, cx + 120, horizon - 25, cx + 160, horizon);
+                    currentCtx.lineTo(cx + 200, horizon);
+                    currentCtx.bezierCurveTo(cx + 230, horizon - 15, cx + 290, horizon - 10, cx + 320, horizon);
+                    currentCtx.fill();
+                }
+                currentCtx.fillStyle = "rgba(42, 21, 64, 0.65)";
+                for (let n = 0; n < 3; n++) {
+                    let cx = ((n * 320) - (p.distance * 0.2)) % (currentCanvas.width + 250) - 120;
+                    let cy = horizon - 10;
+                    currentCtx.beginPath();
+                    currentCtx.moveTo(cx, cy + 10);
+                    currentCtx.arc(cx + 25, cy, 20, Math.PI, Math.PI * 1.6);
+                    currentCtx.arc(cx + 60, cy - 15, 28, Math.PI * 1.3, Math.PI * 0.05);
+                    currentCtx.arc(cx + 105, cy - 5, 22, Math.PI * 1.8, Math.PI * 0.3);
+                    currentCtx.arc(cx + 140, cy + 5, 15, Math.PI * 1.7, Math.PI * 2);
+                    currentCtx.lineTo(cx + 180, horizon);
+                    currentCtx.lineTo(cx, horizon);
+                    currentCtx.closePath();
+                    currentCtx.fill();
+                }
+            } else {
+                currentCtx.fillStyle = "#3a3c45"; 
+                currentCtx.fillRect(0, 0, currentCanvas.width, horizon);
+                currentCtx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+                currentCtx.lineWidth = 2;
+                let step = currentCanvas.width / 10;
+                for(let l = 0; l <= currentCanvas.width; l += step) {
+                    currentCtx.beginPath();
+                    currentCtx.moveTo(l, 0);
+                    currentCtx.lineTo(currentCanvas.width / 2, horizon);
+                    currentCtx.stroke();
+                }
+                currentCtx.fillStyle = "rgba(20, 20, 25, 0.3)";
+                let tunnelOffset = (p.distance * 0.8) % 80;
+                for(let ty = tunnelOffset; ty < horizon; ty += 60) {
+                    let sizeY = (ty / horizon) * 12;
+                    currentCtx.fillRect(0, ty, currentCanvas.width, Math.max(2, sizeY));
+                }
+            }
+
+            if (isSkyLayer) {
+                let landGrad = currentCtx.createLinearGradient(0, horizon, 0, currentCanvas.height);
+                landGrad.addColorStop(0, "#48163a");   
+                landGrad.addColorStop(0.12, "#1d1026"); 
+                landGrad.addColorStop(0.4, "#0a0614");  
+                landGrad.addColorStop(1, "#05040a");
+                currentCtx.fillStyle = landGrad;
+                currentCtx.fillRect(0, horizon, currentCanvas.width, currentCanvas.height - horizon);
+            } else {
+                currentCtx.fillStyle = "#0a0a10";
+                currentCtx.fillRect(0, horizon, currentCanvas.width, currentCanvas.height - horizon);
+            }
+
+            let points = []; 
+            let segmentLength = 16; 
+            let maxSegments = 45; 
+            for (let i = 0; i < maxSegments; i++) {
+                let segmentDist = p.distance + (i * segmentLength);
+                let percent = i / maxSegments;
+                let y = horizon + ((1 - percent) * (currentCanvas.height - horizon));
+                let roadWidthBase = gameMode === '2P' ? 620 : 885;
+                let roadWidth = 25 + (Math.pow(1 - percent, 2.3) * roadWidthBase);
+                let curveOffset = getTrackCurve(segmentDist, p.currentLevelIndex) * (gameMode === '2P' ? 240 : 350) * (percent * percent);
+                let centerX = (currentCanvas.width / 2) - curveOffset - (p.playerX * roadWidth * 0.38);
+                points.unshift({ x: centerX, y: y, w: roadWidth, dist: segmentDist });
+            }
+
+            let neonColor = p.id === 0 ? "#00ffff" : "#ff007f";
+
+            for (let i = 0; i < points.length - 1; i++) {
+                let p1 = points[i]; 
+                let p2 = points[i + 1];
+                let isEven = Math.floor(p1.dist / 35) % 2 === 0;
+                currentCtx.fillStyle = currentBg;
+                currentCtx.beginPath(); 
+                currentCtx.moveTo(p1.x - p1.w / 2, p1.y); 
+                currentCtx.lineTo(p1.x + p1.w / 2, p1.y); 
+                currentCtx.lineTo(p2.x + p2.w / 2, p2.y); 
+                currentCtx.lineTo(p2.x - p2.w / 2, p2.y); 
+                currentCtx.fill();
+                currentCtx.fillStyle = isEven ? "#ff3333" : "#ffffff";
+                let kerbW1 = p1.w * 0.05, kerbW2 = p2.w * 0.05;
+                currentCtx.beginPath(); currentCtx.moveTo(p1.x - p1.w/2 - kerbW1, p1.y); currentCtx.lineTo(p1.x - p1.w/2, p1.y); currentCtx.lineTo(p2.x - p2.w/2, p2.y); currentCtx.lineTo(p2.x - p2.w/2 - kerbW2, p2.y); currentCtx.fill();
+                currentCtx.beginPath(); currentCtx.moveTo(p1.x + p1.w/2, p1.y); currentCtx.lineTo(p1.x + p1.w/2 + kerbW1, p1.y); currentCtx.lineTo(p2.x + p2.w/2 + kerbW2, p2.y); currentCtx.lineTo(p2.x + p2.w/2, p2.y); currentCtx.fill();
+                if (!isSkyLayer) {
+                    let sideGrad = currentCtx.createLinearGradient(0, horizon, 0, currentCanvas.height);
+                    sideGrad.addColorStop(0, "#3a3c45");
+                    sideGrad.addColorStop(0.2, "rgba(58, 60, 69, 0.6)");
+                    sideGrad.addColorStop(0.6, "rgba(10, 10, 16, 0.9)");
+                    sideGrad.addColorStop(1, "#0a0a10");
+                    currentCtx.fillStyle = sideGrad;
+                    currentCtx.beginPath(); 
+                    currentCtx.moveTo(0, p1.y); 
+                    currentCtx.lineTo(p1.x - p1.w/2 - kerbW1, p1.y); 
+                    currentCtx.lineTo(p2.x - p2.w/2 - kerbW2, p2.y); 
+                    currentCtx.lineTo(0, p2.y); 
+                    currentCtx.fill();
+                    currentCtx.beginPath(); 
+                    currentCtx.moveTo(p1.x + p1.w/2 + kerbW1, p1.y); 
+                    currentCtx.lineTo(currentCanvas.width, p1.y); 
+                    currentCtx.lineTo(currentCanvas.width, p2.y); 
+                    currentCtx.lineTo(p2.x + p2.w/2 + kerbW2, p2.y); 
+                    currentCtx.fill();
+                    let ceilingY1 = p1.y - (p1.w * 0.80); 
+                    let ceilingY2 = p2.y - (p2.w * 0.80);
+                    currentCtx.fillStyle = isEven ? "#202126" : "#17181c";
+                    currentCtx.beginPath(); currentCtx.moveTo(0, 0); currentCtx.lineTo(currentCanvas.width, 0); currentCtx.lineTo(p2.x + p2.w/2, ceilingY2); currentCtx.lineTo(p2.x - p2.w/2, ceilingY2); currentCtx.lineTo(0, 0); currentCtx.fill();
+                    currentCtx.strokeStyle = neonColor; currentCtx.lineWidth = Math.max(1.2, p1.w * 0.018);
+                    currentCtx.beginPath();
+                    currentCtx.moveTo(p1.x - p1.w * 0.26, ceilingY1); currentCtx.lineTo(p2.x - p2.w * 0.26, ceilingY2);
+                    currentCtx.moveTo(p1.x + p1.w * 0.26, ceilingY1); currentCtx.lineTo(p2.x - p2.w * 0.26, ceilingY2);
+                    currentCtx.moveTo(p1.x + p1.w * 0.26, ceilingY1); currentCtx.lineTo(p2.x + p2.w * 0.26, ceilingY2);
+                    currentCtx.stroke();
+                }
+                if (!isEven) {
+                    currentCtx.fillStyle = "#ffffff"; 
+                    let lineW1 = 1 + (p1.w * 0.003), lineW2 = 1 + (p2.w * 0.003);
+                    currentCtx.beginPath(); currentCtx.moveTo(p1.x - lineW1, p1.y); currentCtx.lineTo(p1.x + lineW1, p1.y); currentCtx.lineTo(p2.x + lineW2, p2.y); currentCtx.lineTo(p2.x - lineW2, p2.y); currentCtx.fill();
+                }
+            }
+
+            p.objects.forEach(item => {
+                let dist = item.distance - p.distance;
+                if (dist > 0 && dist < 650 && !item.collected) {
+                    let normDist = dist / 650;
+                    let targetIndex = Math.max(0, Math.min(maxSegments - 1, Math.floor((1 - normDist) * (maxSegments - 1))));
+                    let pt = points[targetIndex];
+                    if (pt) {
+                        let objScreenX = pt.x + (item.lane * (pt.w * 0.42));
+                        let rawSize = 1.0 + (Math.pow(1 - normDist, 2.5) * 55);
+                        let size = Math.min(rawSize, 42); 
+                        if (item.type === 'bug') {
+                            if (bugImage && bugImage.complete && bugImage.naturalWidth !== 0) { currentCtx.drawImage(bugImage, objScreenX - size/2, pt.y - size, size, size); }
+                            else { currentCtx.fillStyle = "#ff2222"; currentCtx.beginPath(); currentCtx.arc(objScreenX, pt.y - size/2, size / 2, 0, Math.PI * 2); currentCtx.fill(); }
+                        } else if (item.type === 'heart') {
+                            currentCtx.fillStyle = "#ff00aa"; currentCtx.beginPath(); currentCtx.arc(objScreenX, pt.y - size/3, size/3, 0, Math.PI * 2); currentCtx.fill();
+                        } else if (item.type === 'micronitro') {
+                            currentCtx.save(); currentCtx.translate(objScreenX, pt.y - size/2);
+                            let bW = size * 0.45, bH = size * 0.75;
+                            currentCtx.fillStyle = "#ff5500"; currentCtx.fillRect(-bW/2, -bH/2 + (bH*0.2), bW, bH * 0.8);
+                            currentCtx.fillRect(-bW*0.25, -bH/2, bW*0.5, bH * 0.2);
+                            currentCtx.fillStyle = "#ff0000"; currentCtx.fillRect(-bW*0.3, -bH/2, bW*0.6, bH * 0.08); 
+                            currentCtx.fillRect(-bW/2, bH/2 - (bH*0.1), bW, bH * 0.1); 
+                            currentCtx.fillStyle = "#ffffff"; currentCtx.fillRect(-bW*0.3, -bH*0.1, bW*0.6, bH*0.2);
+                            currentCtx.restore();
+                        } else if (item.type === 'powerpack') {
+                            currentCtx.save(); currentCtx.translate(objScreenX, pt.y - size/2);
+                            let pDef = POWERUP_DEFS[item.powerupType] || POWERUP_DEFS['ping_muerte'];
+                            let glowAlpha = 0.5 + 0.5 * Math.sin(Date.now() / 200);
+                            currentCtx.shadowBlur = 12 * glowAlpha; currentCtx.shadowColor = pDef.color;
+                            currentCtx.fillStyle = "#1a1a2e"; currentCtx.fillRect(-size/2, -size/2, size, size);
+                            currentCtx.strokeStyle = pDef.color; currentCtx.lineWidth = 2; currentCtx.strokeRect(-size/2, -size/2, size, size);
+                            currentCtx.font = `bold ${size * 0.6}px Segoe UI`;
+                            currentCtx.textAlign = 'center'; currentCtx.textBaseline = 'middle';
+                            currentCtx.fillText(pDef.icon, 0, 0);
+                            currentCtx.restore();
+                        }
+                    }
+                }
+            });
+
+            p.fireParticles.forEach(part => {
+                currentCtx.save(); currentCtx.globalAlpha = part.alpha; currentCtx.fillStyle = part.color;
+                currentCtx.beginPath(); currentCtx.arc(part.x, part.y, part.size / 2, 0, Math.PI * 2); currentCtx.fill(); currentCtx.restore();
+            });
+
+            let kartX = currentCanvas.width / 2, kartY = currentCanvas.height - 15;
+            let kartWidth = gameMode === '2P' ? 120 : 150; let kartHeight = gameMode === '2P' ? 76 : 120; 
+            let turnLeft = p.id === 0 ? keys['a'] : keys['ArrowLeft']; let turnRight = p.id === 0 ? keys['d'] : keys['ArrowRight'];
+            currentCtx.save();
+            currentCtx.translate(kartX + (Math.random() - 0.5) * (p.speed / maxSpeedNitro) * 2, kartY);
+            if (turnLeft && p.speed > 1) currentCtx.rotate(-0.05); 
+            if (turnRight && p.speed > 1) currentCtx.rotate(0.05);
+            let activeCarImg = document.getElementById('custom-car-img');
+            let isMustang = false;
+            if (p.id === 0 && player1Vehicle === 'mustang') { activeCarImg = document.getElementById('custom-mustang-img'); isMustang = true; }
+            if (p.id === 1 && player2Vehicle === 'mustang') { activeCarImg = document.getElementById('custom-mustang-img'); isMustang = true; }
+            
+            if (activeCarImg && activeCarImg.complete && activeCarImg.naturalWidth !== 0) { 
+                let finalWidth = kartWidth;
+                let finalHeight = kartHeight;
+                if (!isMustang) {
+                    finalWidth = kartWidth * 1.35;
+                    finalHeight = kartHeight * 1.10;
+                } else {
+                    finalWidth = kartWidth * 0.67; 
+                    finalHeight = kartHeight * 1.05;
+                }
+                currentCtx.drawImage(activeCarImg, -finalWidth / 2, -finalHeight, finalWidth, finalHeight); 
+            }
+            else { currentCtx.fillStyle = p.id === 0 ? "#00ffcc" : "#ff007f"; currentCtx.fillRect(-kartWidth/2, -kartHeight + 20, kartWidth, 20); }
+            currentCtx.restore();
+
+            if (isIncomingChallenge && !p.inChallenge) {
+                currentCtx.fillStyle = "#ffff00";
+                currentCtx.font = "bold 13px 'Segoe UI'";
+                currentCtx.textAlign = "center";
+                currentCtx.fillText("⚠️ PINGING CHALLENGE INCOMING...", currentCanvas.width / 2, horizon + 45);
+            }
+
+            if (p.damageFlashTimer > 0) {
+                currentCtx.fillStyle = `rgba(255, 0, 0, ${p.damageFlashTimer / 25})`;
+                currentCtx.fillRect(0, 0, currentCanvas.width, currentCanvas.height);
+            }
+
+            if (p.shieldActive && gameMode === '2P') {
+                let shieldAlpha = 0.25 + 0.15 * Math.sin(Date.now() / 120);
+                currentCtx.strokeStyle = `rgba(0, 170, 255, ${shieldAlpha + 0.3})`;
+                currentCtx.lineWidth = 8;
+                currentCtx.strokeRect(2, 2, currentCanvas.width - 4, currentCanvas.height - 4);
+                currentCtx.fillStyle = `rgba(0, 100, 255, ${shieldAlpha * 0.25})`;
+                currentCtx.fillRect(0, 0, currentCanvas.width, currentCanvas.height);
+                currentCtx.fillStyle = "#00aaff"; currentCtx.font = "bold 13px Segoe UI"; currentCtx.textAlign = "center";
+                currentCtx.fillText("🛡️ FIREWALL ACTIVO", currentCanvas.width / 2, horizon + 22);
+            }
+
+            if (p.slowdownTimer > 0 && Math.floor(p.slowdownTimer / 8) % 2 === 0 && gameMode === '2P') {
+                currentCtx.fillStyle = `rgba(255, 100, 0, 0.18)`;
+                currentCtx.fillRect(0, 0, currentCanvas.width, currentCanvas.height);
+                currentCtx.fillStyle = "#ff6600"; currentCtx.font = "bold 13px Segoe UI"; currentCtx.textAlign = "center";
+                currentCtx.fillText("💀 PING FLOOD — CONEXIÓN LENTA", currentCanvas.width / 2, horizon + 22);
+            }
+
+            if (p.powerupFlashTimer > 0) {
+                currentCtx.fillStyle = `rgba(0, 255, 150, ${p.powerupFlashTimer / 50})`;
+                currentCtx.fillRect(0, 0, currentCanvas.width, currentCanvas.height);
+            }
+
+            let mapX = currentCanvas.width - 110, mapY = 15, mapW = 95, mapH = 95;
+            currentCtx.fillStyle = "rgba(10, 10, 25, 0.85)"; currentCtx.strokeStyle = neonColor; currentCtx.lineWidth = 2;
+            currentCtx.fillRect(mapX, mapY, mapW, mapH); currentCtx.strokeRect(mapX, mapY, mapW, mapH);
+            currentCtx.save(); currentCtx.beginPath(); currentCtx.strokeStyle = "#ffffff"; currentCtx.lineWidth = 2;
+            let totalMapSegments = 20;
+            for (let j = 0; j <= totalMapSegments; j++) {
+                let mapPercent = j / totalMapSegments;
+                let evaluationDist = p.distance + (mapPercent * 800);
+                let segmentCurve = getTrackCurve(evaluationDist, p.currentLevelIndex);
+                let renderX = (mapX + mapW / 2) - (segmentCurve * 32);
+                let renderY = (mapY + mapH - 8) - (mapPercent * (mapH - 16));
+                if (j === 0) currentCtx.moveTo(renderX, renderY); else currentCtx.lineTo(renderX, renderY);
+            }
+            currentCtx.stroke(); currentCtx.restore();
+            let playerMapX = (mapX + mapW / 2) - (getTrackCurve(p.distance, p.currentLevelIndex) * 32) - (p.playerX * 8);
+            let playerMapY = mapY + mapH - 8;
+            currentCtx.fillStyle = "#ffff00"; currentCtx.beginPath(); currentCtx.arc(playerMapX, playerMapY, 4, 0, Math.PI * 2); currentCtx.fill();
+        }
+    
+        // Lógica de historia interactiva reparada y sincronizada
+        const storyTexts = [
+            "✨ <b>¿Qué es el Modelo OSI?</b><br><br><b>El gran viaje de los datos:</b><br>Enviar datos por internet es como mandar una carta secreta. ¡Y ese Modelo OSI lo implementamos en este increíble juego de carreras donde tus autos pasarán por las 7 capas para lograr que tu mensaje llegue seguro a su destino!",
+            "🎮 <b>¿Cómo funciona en el juego?</b><br><br><b>¡Tu súper misión!</b><br>¡Tú tienes el control total! El juego te hará preguntas interactivas sobre cada una de las capas de la pista. Responde correctamente para ayudar a que tus vehículos corran a máxima velocidad sin perderse en el camino.",
+            "🚀 <b>¿Para qué sirve?</b><br><br><b>¿Por qué es tan importante?</b><br>Para descubrir toda la magia que hay detrás del internet. Si la red llega a fallar, gracias al fantástico Modelo OSI sabemos exactamente en cuál de las 7 capas ocurrió el problema y cómo solucionarlo de inmediato.",
+            "🌈 <b>En la vida real y en tu pantalla</b><br><br><b>De la realidad a la súper carrera:</b><br>En la vida real, tu 'Hola' de WhatsApp viaja a través de estas 7 capas en un abrir y cerrar de ojos, desde tu celular hasta los cables o el Wi-Fi. ¡En esta carrera vivirás ese viaje de forma divertida y tú controlarás el éxito de la misión!"
+        ];
+        
+        let currentStoryIdx = 0;
+        const paragraphElem = document.getElementById("story-paragraph");
+        
+        if (paragraphElem) {
+            paragraphElem.innerHTML = storyTexts[0];
+        }
+        
+        window.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                
+                const container = document.getElementById("story-container");
+                const lobby = document.getElementById("lobby-container");
+                
+                if (container && container.style.display !== "none" && !container.classList.contains("hidden")) {
+                    currentStoryIdx++;
+                    playTransitionSound(); 
+                    
+                    if (currentStoryIdx < storyTexts.length) {
+                        paragraphElem.style.opacity = "0";
+                        setTimeout(() => {
+                            paragraphElem.innerHTML = storyTexts[currentStoryIdx];
+                            paragraphElem.style.opacity = "1";
+                        }, 250);
+                    } else {
+                        // Sincronización perfecta: Ocultar historia de raíz y forzar display block/flex del lobby
+                        container.style.opacity = "0";
+                        setTimeout(() => {
+                            container.classList.add("hidden");
+                            container.style.display = "none";
+                            
+                            if (lobby) {
+                                lobby.classList.remove("hidden");
+                                lobby.style.display = "flex";
+                                lobby.style.opacity = "1";
+                            }
+                        }, 600);
+                    }
+                }
+            }
+        });
+    
+        // Pausar juego y apagar todos los audios si el usuario cambia de ventana o pestaña (ej. ir a Google)
+        function pausarTodoPorPerdidaFoco() {
+            // Si el juego está corriendo activamente, forzar el estado de Pausa visual y de físicas
+            if (gameRunning && !isPaused) {
+                isPaused = true;
+                const pauseScreen = document.getElementById('screen-pause');
+                if (pauseScreen) pauseScreen.classList.remove('hidden');
+            }
+            // Detener absolutamente todos los flujos de audio en reproducción
+            try { if(turbocarroAudioP1) turbocarroAudioP1.pause(); } catch(e){}
+            try { if(turbocarroAudioP2) turbocarroAudioP2.pause(); } catch(e){}
+            try { if(menuFondoAudio) menuFondoAudio.pause(); } catch(e){}
+                try { if(carroAvanzandoAudioP1) { carroAvanzandoAudioP1.pause(); carroAvanzandoAudioP1.currentTime = 0; } } catch(e){}
+                try { if(carroAvanzandoAudioP2) { carroAvanzandoAudioP2.pause(); carroAvanzandoAudioP2.currentTime = 0; } } catch(e){}
+        }
+
+        function restaurarFocoMenu() {
+            // Si el usuario regresa y está en los menús, la música vuelve a sonar por sí sola
+            if (!gameRunning && typeof menuFondoAudio !== 'undefined' && menuFondoAudio) {
+                menuFondoAudio.play().catch(e => {});
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) pausarTodoPorPerdidaFoco();
+            else restaurarFocoMenu();
+        });
+
+        window.addEventListener('blur', pausarTodoPorPerdidaFoco);
+        window.addEventListener('focus', restaurarFocoMenu);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Descarga OSI Layer Kart!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght=500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ff9ff3, #feca57, #ff6b6b, #48dbfb);
+            background-size: 300% 300%;
+            animation: gradientBG 12s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            background: #ffffff;
+            max-width: 800px;
+            width: 100%;
+            padding: 45px 35px;
+            border-radius: 35px;
+            border: 8px solid #ff6b6b;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        h1 {
+            font-size: 38px;
+            color: #2980b9;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 0px #feca57;
+        }
+        p.subtitle {
+            font-size: 18px;
+            color: #57606f;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+        .btn-download {
+            display: inline-block;
+            background: #2ecc71;
+            color: white;
+            font-size: 24px;
+            font-weight: 900;
+            padding: 18px 45px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 8px 0px #27ae60, 0 12px 20px rgba(0,0,0,0.15);
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.1s ease;
+        }
+        .btn-download:hover {
+            transform: translateY(2px);
+            box-shadow: 0 6px 0px #27ae60, 0 10px 15px rgba(0,0,0,0.15);
+        }
+        .btn-download:active {
+            transform: translateY(8px);
+            box-shadow: 0 0px 0px #27ae60;
+        }
+        .play-online-link {
+            display: block;
+            color: #ff6b6b;
+            font-weight: 900;
+            font-size: 19px;
+            margin-bottom: 35px;
+            cursor: pointer;
+            text-decoration: underline;
+            text-transform: uppercase;
+            animation: pulseEnter 1.5s infinite;
+        }
+        @keyframes pulseEnter {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .instructions-box {
+            background: #f1f2f6;
+            border-radius: 20px;
+            padding: 22px;
+            text-align: left;
+            border: 3px dashed #ff9ff3;
+        }
+        .instructions-box h3 {
+            font-size: 19px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+        .instructions-box ol {
+            padding-left: 20px;
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        .game-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite ease-in-out;
+            display: inline-block;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-icon">🏎️💨</div>
+        <h1>¡DESCARGA OSI LAYER KART!</h1>
+        <p class="subtitle">¡Aprende los secretos de las redes corriendo a máxima velocidad!</p>
+        
+        <!-- Botón de Descarga del ZIP -->
+        <a href="juego_completo.zip" download="juego_completo.zip" class="btn-download">
+            🚀 ¡Descargar Juego Completo!
+        </a>
+        
+        <!-- ENLACE CORREGIDO PARA SALTAR A LA CARPETA INDEPENDIENTE DEL JUEGO -->
+        <a href="../Juego Osi Layer Kart/index.html" class="play-online-link">⭐ O CLIC AQUÍ PARA JUGAR EN LÍNEA AHORA ⭐</a>
+        
+        <div class="instructions-box">
+            <h3>🛠️ ¿Cómo jugar en otra Laptop?</h3>
+            <ol>
+                <li>Haz clic en el botón verde de arriba para bajar el archivo <strong>juego_completo.zip</strong>.</li>
+                <li>Dale <strong>clic derecho</strong> al archivo descargado y elige <strong>"Extraer todo..."</strong>.</li>
+                <li>Abre este archivo y usa el botón para saltar al juego de la otra carpeta.</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+    function abrirJuegoCarpetaSeparada() {
+        // Estructura: Carpeta_Menu/2index.html -> Salir con '../' -> Entrar a Carpeta_Juego/index.html
+        // Colocamos múltiples variantes comunes de nombres de carpetas para asegurar el enlace
+        const rutasMapeadas = [
+            "../modeloosi/index.html",
+            "../OSI Layer Kart/index.html",
+            "../juego/index.html",
+            "../index.html",
+            "index.html"
+        ];
+        
+        let cargado = false;
+
+        rutasMapeadas.forEach(ruta => {
+            fetch(ruta, { method: 'HEAD' })
+                .then(res => {
+                    if (res.ok && !cargado) {
+                        cargado = true;
+                        window.location.href = ruta;
+                    }
+                })
+                .catch(() => {});
+        });
+
+        // Forzado inmediato para navegadores con restricciones locales estrictas de archivos (file://)
+        setTimeout(() => {
+            if (!cargado) {
+                // Sale de tu carpeta actual del 2index y apunta a la carpeta contenedora del juego
+                window.location.href = "../modeloosi/index.html";
+            }
+        }, 100);
+    }
+    </script>
+</body>
+</html>
